@@ -108,7 +108,8 @@
           ]
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "./plugins/with-latest-link"
     ],
     "experiments": {
       "typedRoutes": true,

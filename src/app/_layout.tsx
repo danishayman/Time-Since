@@ -145,6 +145,9 @@ function RootNavigator() {
   );
 }
 
+/** Puts the list under a timer opened from a widget, so there is a way back to it. */
+export const unstable_settings = { anchor: 'index' };
+
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
