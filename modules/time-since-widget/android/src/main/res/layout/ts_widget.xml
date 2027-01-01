@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Left to right in every language: a time is always written that way, and the
+     zeros have to stay under the clock that covers them. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/ts_widget_root"
   android:layout_width="match_parent"
-  android:layout_height="match_parent">
+  android:layout_height="match_parent"
+  android:layoutDirection="ltr">
 
   <ImageView
     android:id="@+id/ts_widget_background"
@@ -35,14 +38,12 @@
       android:layout_weight="1"
       android:orientation="vertical">
 
-      <!-- Left to right in every language, as a time is always written that way
-           and the zeros have to stay under the clock. The weight only ever shrinks the text, so a duration too long for the
+      <!-- The weight only ever shrinks the text, so a duration too long for the
            widget loses its larger units to an ellipsis before its clock. -->
       <LinearLayout
         android:id="@+id/ts_widget_pill"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layoutDirection="ltr"
         android:orientation="horizontal">
 
         <TextView
