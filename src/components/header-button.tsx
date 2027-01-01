@@ -4,6 +4,7 @@ import { AppIcon, type AppIconName } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { HAS_RIPPLE, ripple } from '@/utils/press-feedback';
 
 type Props = {
   onPress: () => void;
@@ -34,7 +35,11 @@ export function HeaderButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.button, (pressed || disabled) && styles.pressed]}>
+      android_ripple={ripple(theme.backgroundSelected, { borderless: true, radius: 24 })}
+      style={({ pressed }) => [
+        styles.button,
+        ((pressed && !HAS_RIPPLE) || disabled) && styles.pressed,
+      ]}>
       {title ? (
         <ThemedText type="default" style={subdued ? styles.subdued : styles.title}>
           {title}

@@ -17,6 +17,7 @@ import type { Timer } from '@/types/timer';
 import { directionOf, signedElapsedMs } from '@/utils/elapsed';
 import { formatDuration } from '@/utils/format-duration';
 import { successFeedback, tapFeedback, warningFeedback } from '@/utils/haptics';
+import { useNow } from '@/utils/ticker';
 
 /**
  * Milestone reminders can be switched on per timer, but nothing schedules or
@@ -39,6 +40,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
           sizes, where three columns would break the labels mid-word. */}
       <View style={large ? undefined : styles.actionRow}>{children}</View>
     </View>
+  );
+}
+
+/** On its own so that only this line ticks, and turns to "Since" on time. */
+function EventDate({ timer }: { timer: Timer }) {
+  const formatTimestamp = useTimestampFormatter();
+  const now = useNow();
+  const word = Date.parse(timer.startDateTime) > now ? 'Until' : 'Since';
+  return (
+    <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
+      {timer.isRunning ? '' : 'Stopped · '}
+      {word} {formatTimestamp(timer.startDateTime, false)}
+    </ThemedText>
   );
 }
 
@@ -65,7 +79,7 @@ function TimerDetail({ timer }: { timer: Timer }) {
     warningFeedback(haptics);
     Alert.alert(
       'Restart timer',
-      `Restart ${timer.label} from zero? The time accrued so far is discarded and cannot be recovered.`,
+      `Restart ${timer.label} from zero? How long this run lasted is kept under Restarts.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -119,11 +133,7 @@ function TimerDetail({ timer }: { timer: Timer }) {
         <ThemedText type="heading" accessibilityRole="header" style={styles.label}>
           {timer.label}
         </ThemedText>
-        {!timer.isRunning && (
-          <ThemedText type="small" themeColor="textSecondary">
-            Stopped
-          </ThemedText>
-        )}
+        <EventDate timer={timer} />
       </View>
 
       <Section title="Actions">
@@ -200,7 +210,7 @@ function TimerDetail({ timer }: { timer: Timer }) {
       </Section>
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
-        Started on {formatTimestamp(timer.createdAt)}
+        Created {formatTimestamp(timer.createdAt, false)}
       </ThemedText>
     </>
   );

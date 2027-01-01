@@ -32,9 +32,8 @@ const DESCRIPTIONS: Record<WidgetName, string> = {
  * Explains the home screen widgets and offers to place one without going through
  * the launcher's picker.
  *
- * Worth a screen of its own mainly because of the refresh caveat: a widget that
- * counts in seconds will look wrong if nobody says why, and there is nowhere
- * else in the app to say it.
+ * Worth a screen of its own mainly because of the refresh caveat: a day count
+ * can arrive a few minutes late, and there is nowhere else in the app to say so.
  */
 export default function WidgetsScreen() {
   const { settings } = useSettings();
@@ -93,11 +92,9 @@ export default function WidgetsScreen() {
         ) : null}
 
         <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-          A widget shows the same units you picked for the timer. Android does not let a
-          widget run a clock of its own, so it redraws when you open or leave Time Since,
-          whenever you change a timer, and roughly every half hour otherwise. Timers counting
-          in days and larger always look right; one counting in hours, minutes and seconds is
-          accurate as of its last redraw, so open the app to bring it current.
+          A widget shows the same units you picked for the timer. If those include hours, minutes
+          and seconds, they tick live on the home screen. Android may update the day count up to
+          about ten minutes late.
         </ThemedText>
       </ScreenScrollView>
     </ThemedView>

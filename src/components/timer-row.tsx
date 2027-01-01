@@ -9,6 +9,7 @@ import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme } from '@/hooks/use-theme';
 import type { Category } from '@/types/category';
 import type { Timer } from '@/types/timer';
+import { HAS_RIPPLE, ripple } from '@/utils/press-feedback';
 
 type Props = {
   timer: Timer;
@@ -62,10 +63,11 @@ export function TimerRow({
           onMoveDown?.();
         }
       }}
+      android_ripple={ripple(theme.backgroundSelected)}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: theme.background, borderBottomColor: theme.border },
-        (pressed || isDragging) && { backgroundColor: theme.backgroundElement },
+        ((pressed && !HAS_RIPPLE) || isDragging) && { backgroundColor: theme.backgroundElement },
       ]}>
       {category && <View style={[styles.stripe, { backgroundColor: category.color }]} />}
 
@@ -105,6 +107,18 @@ export function TimerRow({
           <ThemedText type="default" style={styles.label} numberOfLines={large ? undefined : 2}>
             {timer.label}
           </ThemedText>
+          {/* The badge's fade alone is easy to miss, and means nothing to
+              someone who has not seen it running. Hidden from a screen reader,
+              which already hears "stopped" from the badge. */}
+          {!timer.isRunning && (
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              accessibilityElementsHidden
+              importantForAccessibility="no">
+              Stopped
+            </ThemedText>
+          )}
         </View>
       </View>
     </Pressable>

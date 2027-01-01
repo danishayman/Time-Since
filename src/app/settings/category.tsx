@@ -4,10 +4,10 @@ import { Alert, StyleSheet } from 'react-native';
 
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { ColorPicker } from '@/components/color-picker';
+import { FormSection } from '@/components/form-section';
 import { HeaderButton } from '@/components/header-button';
 import { SettingsList } from '@/components/settings/settings-list';
 import { SettingsRow } from '@/components/settings/settings-row';
-import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedView } from '@/components/themed-view';
 import { DEFAULT_COLOR } from '@/constants/palette';
@@ -101,23 +101,21 @@ export default function CategoryScreen() {
       />
 
       <ScreenScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ThemedText type="default" accessibilityRole="header" style={styles.sectionTitle}>
-          Name
-        </ThemedText>
-        <ThemedTextInput
-          accessibilityLabel="Name"
-          value={name}
-          onChangeText={setName}
-          placeholder="For example: Health"
-          autoCapitalize="sentences"
-          returnKeyType="done"
-          onSubmitEditing={handleSave}
-        />
+        <FormSection title="Name">
+          <ThemedTextInput
+            accessibilityLabel="Name"
+            value={name}
+            onChangeText={setName}
+            placeholder="For example: Health"
+            autoCapitalize="sentences"
+            returnKeyType="done"
+            onSubmitEditing={handleSave}
+          />
+        </FormSection>
 
-        <ThemedText type="default" accessibilityRole="header" style={styles.sectionTitle}>
-          Choose color
-        </ThemedText>
-        <ColorPicker value={color} onChange={setColor} />
+        <FormSection title="Colour">
+          <ColorPicker value={color} onChange={setColor} />
+        </FormSection>
 
         {existing && (
           <SettingsList>
@@ -140,11 +138,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.three,
-    gap: Spacing.three,
+    gap: Spacing.four,
     paddingBottom: Spacing.six,
-  },
-  sectionTitle: {
-    textAlign: 'center',
-    fontWeight: '600',
   },
 });

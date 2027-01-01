@@ -1,16 +1,11 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 
-import {
-  loadTimers,
-  loadWidgetBindings,
-  saveTimers,
-  unbindWidget,
-  type WidgetBindings,
-} from '@/store/storage';
-import type { Timer } from '@/types/timer';
+import { loadTimers, loadWidgetBindings, saveTimers, unbindWidget } from '@/store/storage';
 import { applyRestart } from '@/utils/restarts';
-import { RESTART_CLICK_ACTION, TimerWidget, UnboundWidget } from '@/widgets/timer-widget';
-import { variantOf } from '@/widgets/widget-variants';
+import { forgetWidget, paintWidget } from '@/widgets/native-widget-android';
+import { refreshAndroidWidgets } from '@/widgets/refresh-android';
+import { snapshotForWidget } from '@/widgets/widget-snapshot';
+import { RESTART_CLICK_ACTION, variantOf } from '@/widgets/widget-variants';
 
 /**
  * Handles every home screen widget event for the app.
@@ -25,22 +20,20 @@ import { variantOf } from '@/widgets/widget-variants';
  * at that file instead of straight at `expo-router/entry`.
  */
 export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<void> {
-  const { widgetInfo, widgetAction, renderWidget } = props;
-  const variant = variantOf(widgetInfo.widgetName);
+  const { widgetInfo, widgetAction } = props;
 
   switch (widgetAction) {
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE':
     case 'WIDGET_RESIZED': {
       const [bindings, timers] = await Promise.all([loadWidgetBindings(), loadTimers()]);
-      const timer = resolve(bindings, widgetInfo.widgetId, timers);
-      renderWidget(
-        timer ? (
-          <TimerWidget timer={timer} now={Date.now()} variant={variant} />
-        ) : (
-          <UnboundWidget variant={variant} />
-        )
-      );
+      const { widgetId, widgetName } = widgetInfo;
+      await paintWidget(
+        widgetId,
+        snapshotForWidget(widgetId, variantOf(widgetName), bindings, timers)
+      ).catch((error: unknown) => {
+        console.warn('[time-since] failed to paint widget', widgetName, error);
+      });
       break;
     }
 
@@ -62,43 +55,29 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<
       // state a backgrounded app is still holding.
       const timers = await loadTimers();
       const now = Date.now();
-      let restarted: Timer | undefined;
+      let restarted = false;
       const next = timers.map((timer) => {
         if (timer.id !== timerId) {
           return timer;
         }
-        restarted = applyRestart(timer, now);
-        return restarted;
+        restarted = true;
+        return applyRestart(timer, now);
       });
 
       if (!restarted) {
         break;
       }
       await saveTimers(next);
-      renderWidget(<TimerWidget timer={restarted} now={now} variant={variant} />);
+      // Every widget, not just the tapped one: several can show the same timer.
+      await refreshAndroidWidgets();
       break;
     }
 
     case 'WIDGET_DELETED':
       await unbindWidget(widgetInfo.widgetId);
+      await forgetWidget(widgetInfo.widgetId).catch((error: unknown) => {
+        console.warn('[time-since] failed to forget widget', widgetInfo.widgetId, error);
+      });
       break;
   }
-}
-
-/**
- * The timer a widget instance is pointed at, or nothing when it has not been
- * configured yet or the timer it pointed at has since been deleted. Both cases
- * render the placeholder rather than failing — a deleted timer must not leave a
- * crashing widget behind on the home screen.
- */
-function resolve(
-  bindings: WidgetBindings,
-  widgetId: number,
-  timers: Timer[]
-): Timer | undefined {
-  const binding = bindings[String(widgetId)];
-  if (!binding) {
-    return undefined;
-  }
-  return timers.find((timer) => timer.id === binding.timerId);
 }

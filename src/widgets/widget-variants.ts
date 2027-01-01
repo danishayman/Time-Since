@@ -1,4 +1,18 @@
-import type { WidgetVariant } from '@/widgets/timer-widget';
+/**
+ * The four entries the launcher's widget picker offers. Every one of them is
+ * free; there is no locked tier.
+ *
+ * `standard` and `restart` paint themselves in the timer's own palette colour,
+ * which is what makes a row recognisable at a glance on the home screen the same
+ * way it is inside the app. The two transparent styles drop the fill entirely so
+ * the wallpaper shows through, and come in a pair because the right ink for a
+ * wallpaper is the user's call, not the system theme's: someone running a light
+ * system theme over a dark photo still wants white text.
+ */
+export type WidgetVariant = 'standard' | 'transparent-light' | 'transparent-dark' | 'restart';
+
+/** Click action the Restart widget's button emits, handled by the widget task. */
+export const RESTART_CLICK_ACTION = 'RESTART';
 
 /**
  * The four widget providers declared to Android, mapped to the style each one

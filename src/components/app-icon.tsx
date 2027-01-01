@@ -1,60 +1,66 @@
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import createIconSet from '@expo/vector-icons/createIconSet';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 /**
  * Every icon the app draws, by what it means rather than what it looks like,
- * mapped to a glyph in Font Awesome 6's free solid set.
+ * mapped to its code point in Phosphor's Bold font, with Phosphor's own name for
+ * it alongside (browse them at phosphoricons.com).
  *
  * One set on iPhone, Android and the web. Swapping a glyph is a one-line change
- * here; no caller names a Font Awesome icon directly. The names are checked
- * against the font's own glyph list in `app-icon.test.ts`, because a name the
- * font does not have draws a question mark rather than failing the build.
+ * here; the code points are listed in the `style.css` of `@phosphor-icons/web`.
+ * `app-icon.test.ts` checks each against the font, because one the font does not
+ * have draws an empty box rather than failing the build.
  */
 export const ICONS = {
-  add: 'plus',
-  close: 'xmark',
-  checkmark: 'check',
-  reorder: 'grip-vertical',
+  add: 0xe3d4, // plus
+  close: 0xe4f6, // x
+  checkmark: 0xe182, // check
+  reorder: 0xeae2, // dots-six-vertical
   /** The disclosure indicator on a row that opens another screen. iOS and web only. */
-  disclosure: 'chevron-right',
+  disclosure: 0xe13a, // caret-right
 
-  settings: 'gear',
-  appearance: 'palette',
-  category: 'tag',
-  widgets: 'table-cells-large',
-  data: 'box-archive',
-  info: 'circle-info',
-  'source-code': 'code',
+  settings: 0xe270, // gear
+  appearance: 0xe6c8, // palette
+  category: 0xe478, // tag
+  widgets: 0xe464, // squares-four
+  data: 0xe1de, // database
+  info: 0xe2ce, // info
+  'source-code': 0xe1bc, // code
 
-  theme: 'circle-half-stroke',
-  clock: 'clock',
-  calendar: 'calendar-days',
-  haptics: 'mobile-screen-button',
+  theme: 0xe18c, // circle-half
+  clock: 0xe19a, // clock
+  calendar: 0xe7b4, // calendar-dots
+  haptics: 0xe4d8, // vibrate
 
-  share: 'arrow-up-from-bracket',
-  import: 'download',
-  trash: 'trash',
-  reset: 'rotate-left',
+  share: 0xe408, // share-network
+  import: 0xe20c, // download-simple
+  trash: 0xe4a6, // trash
+  reset: 0xe038, // arrow-counter-clockwise
 
-  restart: 'rotate-right',
-  play: 'play',
-  stop: 'stop',
-  edit: 'pen',
-  format: 'stopwatch',
-  stats: 'chart-simple',
-  notifications: 'bell',
-  trophy: 'trophy',
+  restart: 0xe036, // arrow-clockwise
+  play: 0xe3d0, // play
+  stop: 0xe46c, // stop
+  edit: 0xe3b4, // pencil-simple
+  format: 0xe492, // timer
+  stats: 0xe150, // chart-bar
+  notifications: 0xe0ce, // bell
+  trophy: 0xe67e, // trophy
 
-  /** A filled dot, tinted with a category's colour. */
-  dot: 'circle',
-  none: 'circle-minus',
+  none: 0xe32c, // minus-circle
 
-  'widget-standard': 'square',
-  'widget-transparent': 'vector-square',
-  'widget-restart': 'arrows-rotate',
+  'widget-standard': 0xe45e, // square
+  'widget-transparent': 0xe69a, // selection
+  'widget-restart': 0xe094, // arrows-clockwise
 } as const;
 
-export type AppIconName = keyof typeof ICONS;
+const Phosphor = createIconSet(
+  ICONS,
+  'PhosphorBold',
+  require('../../assets/fonts/Phosphor-Bold.ttf')
+);
+
+/** `dot` is a plain filled circle, tinted with a category's colour. */
+export type AppIconName = keyof typeof ICONS | 'dot';
 
 type Props = {
   name: AppIconName;
@@ -73,13 +79,6 @@ type Props = {
 /** How far a text-following icon may grow: twice its size, where 3× text is possible. */
 const MAX_ICON_SCALE = 2;
 
-/**
- * How large the glyph is drawn inside its `size` square: all of it. The few
- * glyphs wider than they are tall (a trophy, a palette) run a little past the
- * square's sides, centred, which the gaps around every icon absorb.
- */
-const GLYPH_SCALE = 1;
-
 /** A decorative icon: whatever it sits in carries the accessible label. */
 export function AppIcon({ name, size: baseSize = 24, color, scaleWithText = false }: Props) {
   const { fontScale } = useWindowDimensions();
@@ -89,16 +88,17 @@ export function AppIcon({ name, size: baseSize = 24, color, scaleWithText = fals
       : baseSize;
 
   return (
-    // Font Awesome glyphs have their own widths (a pen is narrower than a
-    // gear), so each sits centred in a fixed square and rows of icons line up.
-    // Font Awesome draws glyphs as text, so Android needs the descendants
-    // hidden as well, or TalkBack reads the glyph's private-use character.
+    // The font draws glyphs as text, so Android needs the descendants hidden as
+    // well, or TalkBack reads the glyph's private-use character.
     <View
       style={[styles.box, { width: size, height: size }]}
       aria-hidden
       importantForAccessibility="no-hide-descendants">
-
-      <FontAwesome6 name={ICONS[name]} solid size={size * GLYPH_SCALE} color={color} />
+      {name === 'dot' ? (
+        <View style={[styles.dot, { backgroundColor: color }]} />
+      ) : (
+        <Phosphor name={name} size={size} color={color} />
+      )}
     </View>
   );
 }
@@ -107,5 +107,10 @@ const styles = StyleSheet.create({
   box: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dot: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 999,
   },
 });

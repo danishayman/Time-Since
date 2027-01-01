@@ -16,7 +16,8 @@ import { Colors, Spacing, Type } from '@/constants/theme';
 import { bindWidget, loadSettings, loadTimers } from '@/store/storage';
 import type { Timer } from '@/types/timer';
 import { formatForWidget } from '@/widgets/format-for-widget';
-import { drawTimerWidget } from '@/widgets/timer-widget';
+import { paintWidget } from '@/widgets/native-widget-android';
+import { snapshotFor } from '@/widgets/widget-snapshot';
 import { WIDGET_LABELS, variantOf, type WidgetName } from '@/widgets/widget-variants';
 
 /**
@@ -42,7 +43,7 @@ export function WidgetConfigurationScreen(props: WidgetConfigurationScreenProps)
   );
 }
 
-function TimerChooser({ widgetInfo, renderWidget, setResult }: WidgetConfigurationScreenProps) {
+function TimerChooser({ widgetInfo, setResult }: WidgetConfigurationScreenProps) {
   const insets = useSafeAreaInsets();
   const deviceScheme = useColorScheme();
   const [scheme, setScheme] = useState<'light' | 'dark'>(deviceScheme === 'dark' ? 'dark' : 'light');
@@ -76,7 +77,13 @@ function TimerChooser({ widgetInfo, renderWidget, setResult }: WidgetConfigurati
     await bindWidget(widgetInfo.widgetId, timer.id);
     // Paint the widget before handing back, so it never flashes the "hold to
     // choose a timer" placeholder it was created with.
-    renderWidget(drawTimerWidget(timer, variant));
+    try {
+      await paintWidget(widgetInfo.widgetId, snapshotFor(timer, variant));
+    } catch (error) {
+      // The binding is saved, so the next refresh paints it. Finishing matters
+      // more than this one draw: otherwise the user is stuck on this screen.
+      console.warn('[time-since] failed to paint widget', widgetInfo.widgetName, error);
+    }
     setResult('ok');
   };
 

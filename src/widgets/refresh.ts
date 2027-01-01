@@ -1,14 +1,12 @@
 import { WIDGETS_SUPPORTED } from '@/widgets/platform';
 
 /**
- * Redraws every widget on the home screen from what is currently in storage.
+ * Repaints every widget on the home screen from what is currently in storage.
  *
- * Android will not let a widget update itself on a clock: `updatePeriodMillis`
- * has a thirty minute floor, and that is the only automatic refresh the widgets
- * get. This is the other half — the app pushing a fresh draw at the moments it
- * knows something changed, after a save and on returning to the foreground — so
- * a widget is never stale by more than the time since the app was last touched,
- * rather than by up to half an hour.
+ * A placed widget keeps its own time: the seconds tick live when the format
+ * includes the clock, and Android may update the day count up to about ten
+ * minutes late. What it cannot know is that a timer changed, so the app pushes
+ * a fresh snapshot after a save.
  *
  * Cheap when no widgets are placed: the implementation asks Android for the
  * placed instances first and draws nothing when there are none.

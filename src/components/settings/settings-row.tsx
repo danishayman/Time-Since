@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme } from '@/hooks/use-theme';
+import { HAS_RIPPLE, ripple } from '@/utils/press-feedback';
 
 const ICON_SIZE = 26;
 
@@ -131,9 +132,10 @@ export function SettingsRow({
       aria-valuetext={spokenValue}
       accessibilityHint={accessibilityHint}
       accessibilityState={accessibilityState}
+      android_ripple={ripple(theme.backgroundSelected)}
       style={({ pressed }) => [
         styles.row,
-        pressed && { backgroundColor: theme.backgroundElement },
+        pressed && !HAS_RIPPLE && { backgroundColor: theme.backgroundElement },
       ]}>
       {content}
     </Pressable>

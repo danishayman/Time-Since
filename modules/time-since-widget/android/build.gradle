@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.danishayman.timesince'
+version = '1.1.0'
+
+android {
+  namespace "com.danishayman.timesince.widget"
+  // Every resource here is prefixed: an app's resources share one namespace.
+  resourcePrefix "ts_widget"
+  defaultConfig {
+    versionCode 1
+    versionName '1.1.0'
+  }
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}

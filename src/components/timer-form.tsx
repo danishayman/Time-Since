@@ -6,12 +6,14 @@ import { AppIcon } from '@/components/app-icon';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { CategoryPicker } from '@/components/category-picker';
 import { ColorPicker } from '@/components/color-picker';
+import { FormSection } from '@/components/form-section';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { Spacing } from '@/constants/theme';
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 import { useTimestampFormatter } from '@/hooks/use-timestamp-formatter';
 import { useSettings } from '@/store/settings-context';
+import { HAS_RIPPLE, ripple } from '@/utils/press-feedback';
 
 export type TimerFormValues = {
   label: string;
@@ -44,6 +46,9 @@ export function TimerForm({ values, onChange }: Props) {
   const [draftDate, setDraftDate] = useState<Date>(() =>
     values.startDateTime ? new Date(values.startDateTime) : new Date()
   );
+
+  // Leaving the date alone starts the timer the moment it is saved.
+  const startText = values.startDateTime ? formatTimestamp(values.startDateTime, false) : 'From now';
 
   const set = (patch: Partial<TimerFormValues>) => onChange({ ...values, ...patch });
 
@@ -83,64 +88,62 @@ export function TimerForm({ values, onChange }: Props) {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag">
-      <ThemedText type="default" accessibilityRole="header" style={styles.sectionTitle}>
-        Label
-      </ThemedText>
-      <ThemedTextInput
-        accessibilityLabel="Label"
-        value={values.label}
-        onChangeText={(label) => set({ label })}
-        placeholder="For example: No Smoking"
-        autoCapitalize="sentences"
-        returnKeyType="done"
-      />
+      <FormSection title="Label">
+        <ThemedTextInput
+          accessibilityLabel="Label"
+          value={values.label}
+          onChangeText={(label) => set({ label })}
+          placeholder="For example: No Smoking"
+          autoCapitalize="sentences"
+          returnKeyType="done"
+        />
+      </FormSection>
 
-      <ThemedText type="default" accessibilityRole="header" style={styles.sectionTitle}>
-        Choose color
-      </ThemedText>
-      <ColorPicker value={values.color} onChange={(color) => set({ color })} />
+      <FormSection title="Event date and time">
+        {/* Outlined like the text field above it, so it reads as a value that
+            can be changed rather than as a picture of a calendar. */}
+        <Pressable
+          onPress={openPicker}
+          accessibilityRole="button"
+          // Without this a screen reader gets only the date itself, and nothing
+          // about what tapping it does.
+          accessibilityLabel={`Event date and time, ${startText}`}
+          accessibilityHint="Opens a date and time picker"
+          android_ripple={ripple(theme.backgroundSelected)}
+          style={({ pressed }) => [
+            styles.dateField,
+            { borderColor: theme.fieldBorder },
+            pressed && !HAS_RIPPLE && styles.pressed,
+          ]}>
+          <ThemedText type="default" style={styles.dateText}>
+            {startText}
+          </ThemedText>
+          <AppIcon name="calendar" size={22} color={theme.textSecondary} scaleWithText />
+        </Pressable>
+
+        {values.startDateTime ? (
+          <Pressable
+            onPress={() => set({ startDateTime: new Date().toISOString() })}
+            accessibilityRole="button"
+            hitSlop={LINK_SLOP}
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+            <ThemedText type="linkPrimary">Start from now instead</ThemedText>
+          </Pressable>
+        ) : null}
+      </FormSection>
+
+      <FormSection title="Colour">
+        <ColorPicker value={values.color} onChange={(color) => set({ color })} />
+      </FormSection>
 
       {settings.categoriesEnabled && (
-        <>
-          <ThemedText type="default" accessibilityRole="header" style={styles.sectionTitle}>
-            Category
-          </ThemedText>
+        <FormSection title="Category">
           <CategoryPicker
             value={values.categoryId}
             onChange={(categoryId) => set({ categoryId })}
           />
-        </>
+        </FormSection>
       )}
-
-      <View style={styles.dateSection}>
-        <Pressable
-          onPress={openPicker}
-          accessibilityRole="button"
-          // Without this a screen reader gets only the date itself, or the
-          // placeholder, and nothing about what tapping it does.
-          accessibilityLabel={
-            values.startDateTime
-              ? `Event date and time, ${formatTimestamp(values.startDateTime, false)}`
-              : 'Event date and time, not set'
-          }
-          accessibilityHint="Opens a date and time picker"
-          style={({ pressed }) => [styles.dateButton, pressed && styles.pressed]}>
-          <AppIcon name="calendar" size={36} color={theme.text} scaleWithText />
-          <ThemedText type="default">
-            {values.startDateTime
-              ? formatTimestamp(values.startDateTime, false)
-              : 'Event date & time'}
-          </ThemedText>
-        </Pressable>
-
-        <Pressable
-          onPress={() => set({ startDateTime: new Date().toISOString() })}
-          accessibilityRole="button"
-          hitSlop={LINK_SLOP}
-          style={({ pressed }) => pressed && styles.pressed}>
-          <ThemedText type="linkPrimary">or start from now</ThemedText>
-        </Pressable>
-      </View>
 
       {Platform.OS === 'android' && androidStep !== null && (
         <DateTimePicker
@@ -188,21 +191,25 @@ const LINK_SLOP = { top: 9, bottom: 9, left: 12, right: 12 };
 const styles = StyleSheet.create({
   content: {
     padding: Spacing.three,
-    gap: Spacing.three,
+    gap: Spacing.four,
     paddingBottom: Spacing.six,
   },
-  sectionTitle: {
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-  dateSection: {
+  // The same box as `ThemedTextInput`.
+  dateField: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    paddingTop: Spacing.four,
+    gap: Spacing.three,
+    borderWidth: 1,
+    borderRadius: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two + 4,
+    overflow: 'hidden',
   },
-  dateButton: {
-    alignItems: 'center',
-    gap: Spacing.two,
+  dateText: {
+    flex: 1,
+  },
+  link: {
+    alignSelf: 'flex-start',
   },
   pressed: {
     opacity: 0.6,

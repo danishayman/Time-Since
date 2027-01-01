@@ -4,6 +4,7 @@ import { AppIcon } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { HAS_RIPPLE, ripple } from '@/utils/press-feedback';
 
 type Props = {
   label: string;
@@ -27,9 +28,10 @@ export function SettingsCheckboxRow({ label, checked, onToggle, disabled = false
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked, disabled }}
+      android_ripple={ripple(theme.backgroundSelected)}
       style={({ pressed }) => [
         styles.row,
-        pressed && { backgroundColor: theme.backgroundElement },
+        pressed && !HAS_RIPPLE && { backgroundColor: theme.backgroundElement },
         disabled && styles.disabled,
       ]}>
       <ThemedText type="default" style={styles.label}>

@@ -59,11 +59,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center',
     gap: Spacing.two,
   },
   empty: {
-    alignItems: 'center',
+    alignSelf: 'flex-start',
   },
   pressed: {
     opacity: 0.6,

@@ -96,6 +96,9 @@ function pad(value: number): string {
  * value and gets the same string back, with the caller supplying the
  * since/until wording.
  *
+ * The home screen widgets count on their own, without JavaScript, so this has a
+ * Kotlin port in `modules/time-since-widget` (`WidgetReading.kt`). Change both.
+ *
  * ```
  * formatDuration(1_654_474_000, ['days', 'time'])    // '19d 03:54:34'
  * formatDuration(732_780_000_000, ['years', 'days']) // '23y 60d'

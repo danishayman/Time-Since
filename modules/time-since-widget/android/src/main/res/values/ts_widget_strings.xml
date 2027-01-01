@@ -1,0 +1,4 @@
+<resources>
+  <string name="ts_widget_placeholder">Hold to choose a timer</string>
+  <string name="ts_widget_restart">Restart %1$s</string>
+</resources>

@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme } from '@/hooks/use-theme';
+import { HAS_RIPPLE, ripple } from '@/utils/press-feedback';
 
 type Props = {
   icon: AppIconName;
@@ -30,10 +31,11 @@ export function ActionButton({ icon, label, onPress, disabled = false, destructi
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      android_ripple={ripple(theme.backgroundSelected)}
       style={({ pressed }) => [
         large ? styles.buttonWide : styles.button,
         disabled && styles.disabled,
-        pressed && styles.pressed,
+        pressed && !HAS_RIPPLE && styles.pressed,
       ]}>
       <AppIcon name={icon} size={30} color={color} scaleWithText />
       <ThemedText type="small" style={[large ? styles.labelWide : styles.label, { color }]}>
@@ -48,7 +50,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     gap: Spacing.two,
-    paddingVertical: Spacing.two,
+    paddingVertical: Spacing.two + 4,
+    borderRadius: Spacing.three,
+    // Keeps the ripple inside the rounded corners.
+    overflow: 'hidden',
   },
   // At the largest text sizes a third of the width cannot hold a label without
   // breaking it mid-word, so each action takes a full line, icon beside label.

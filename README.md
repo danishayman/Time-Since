@@ -34,7 +34,7 @@ An iPhone version is planned.
   transparent ones for dark or light wallpapers, and one carrying a restart button that resets
   the timer without opening the app. All four are free. Each placed widget is pointed at a
   timer of its own, tapping it opens that timer, and the duration is shown in the same units
-  the timer uses.
+  the timer uses. When a timer's format includes the clock, its widget counts seconds live.
 - A settings menu: theme override, categories, widgets, clock and date format, haptics, and JSON
   export/import.
 - Everything persists to `AsyncStorage` and reloads on launch.
@@ -69,12 +69,22 @@ Studio if `expo run:android` fails while configuring CMake.
 
 ### Widgets
 
-The four providers are declared in the `react-native-android-widget` plugin block in `app.json`,
-and the `name` of each must match a key in [`src/widgets/widget-variants.ts`](src/widgets/widget-variants.ts).
-Everything a widget draws is computed from the same `AsyncStorage` the app writes, by the same
-pure helpers the app's own badge uses, so the two can never disagree — see
-[`src/widgets/`](src/widgets/) for how that is wired, and `src/widgets/platform.ts` for why the
-Android-only modules are reached through a runtime check rather than imported.
+Widgets are split between JavaScript and a local native module:
+
+- **JavaScript decides what each widget shows.** It reads the same `AsyncStorage` the app writes,
+  picks the timer each widget is bound to, and builds a snapshot (label, colours, format, running
+  state and accumulated time). The duration itself is worked out natively, by a Kotlin port of
+  `src/utils/format-duration.ts`, so a change to one has to be made in the other. See
+  [`src/widgets/`](src/widgets/) for how that is wired, and `src/widgets/platform.ts` for why the
+  Android-only modules are reached through a runtime check rather than imported.
+- **The local Expo module [`modules/time-since-widget`](modules/time-since-widget/) paints it.** Written
+  in Kotlin, it renders each snapshot as `RemoteViews` with a `Chronometer`, so the seconds count on
+  Android's own clock view rather than on a bitmap. It also schedules the refresh at the next day
+  rollover. JavaScript calls it through `render(widgetId, snapshotJson)` and `forget(widgetId)`.
+- **`react-native-android-widget` is kept for the rest:** the four providers declared in the plugin
+  block in `app.json`, the config plugin, the headless event task, the configuration screen and widget
+  pinning. Each provider's `name` must match a key in
+  [`src/widgets/widget-variants.ts`](src/widgets/widget-variants.ts).
 
 ## Checks
 

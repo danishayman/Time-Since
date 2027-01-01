@@ -36,7 +36,7 @@ export default function AboutScreen() {
           Time Since keeps everything on this device.
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={styles.credit}>
-          Icons by Font Awesome Free, licensed CC BY 4.0.
+          Icons by Phosphor, MIT licence.
         </ThemedText>
       </ScreenScrollView>
     </ThemedView>

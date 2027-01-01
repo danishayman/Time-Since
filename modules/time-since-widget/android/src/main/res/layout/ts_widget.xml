@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/ts_widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <ImageView
+    android:id="@+id/ts_widget_background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/ts_widget_surface" />
+
+  <LinearLayout
+    android:id="@+id/ts_widget_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+      android:id="@+id/ts_widget_hourglass"
+      android:layout_width="26dp"
+      android:layout_height="26dp"
+      android:layout_marginEnd="12dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/ts_widget_hourglass" />
+
+    <LinearLayout
+      android:id="@+id/ts_widget_timer"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:orientation="vertical">
+
+      <!-- Left to right in every language, as a time is always written that way
+           and the zeros have to stay under the clock. The weight only ever shrinks the text, so a duration too long for the
+           widget loses its larger units to an ellipsis before its clock. -->
+      <LinearLayout
+        android:id="@+id/ts_widget_pill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ts_widget_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
+          android:id="@+id/ts_widget_clock"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content">
+
+          <TextView
+            android:id="@+id/ts_widget_zeros"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:importantForAccessibility="no"
+            android:text="00:00:00"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+          <Chronometer
+            android:id="@+id/ts_widget_chronometer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+          <TextView
+            android:id="@+id/ts_widget_no_hours"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:importantForAccessibility="no"
+            android:text="00:"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+        </FrameLayout>
+      </LinearLayout>
+
+      <TextView
+        android:id="@+id/ts_widget_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView
+      android:id="@+id/ts_widget_placeholder"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:text="@string/ts_widget_placeholder"
+      android:textSize="14sp"
+      android:visibility="gone" />
+
+    <FrameLayout
+      android:id="@+id/ts_widget_restart"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:layout_marginStart="8dp"
+      android:visibility="gone">
+
+      <ImageView
+        android:id="@+id/ts_widget_restart_icon"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ts_widget_restart_glyph" />
+    </FrameLayout>
+  </LinearLayout>
+</FrameLayout>
